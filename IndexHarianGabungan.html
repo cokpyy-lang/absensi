@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Absen Masuk, Pulang & Apel - Dishub Kabupaten Bogor</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(160deg, #09242e 0%, #144754 48%, #216661 100%);
+      --mist-color: rgba(198, 241, 235, 0.16);
+      --mist-low-color: rgba(167, 243, 208, 0.11);
+      --sunset-glow: rgba(255, 138, 61, 0);
+      --card-border: rgba(167, 243, 208, 0.55);
+    }
+
+    body.theme-pagi {
+      --bg-grad: linear-gradient(160deg, #092630 0%, #134a56 46%, #226962 100%);
+      --mist-color: rgba(209, 250, 229, 0.16);
+      --mist-low-color: rgba(167, 243, 208, 0.12);
+      --sunset-glow: rgba(255, 138, 61, 0);
+      --card-border: rgba(255, 245, 46, 0.92);
+    }
+
+    body.theme-apel {
+      --bg-grad: linear-gradient(160deg, #0b233d 0%, #164473 48%, #1e6091 100%);
+      --mist-color: rgba(186, 230, 253, 0.16);
+      --mist-low-color: rgba(125, 211, 252, 0.12);
+      --sunset-glow: rgba(56, 189, 248, 0.08);
+      --card-border: rgba(147, 197, 253, 0.62);
+    }
+
+    body.theme-pulang {
+      --bg-grad: linear-gradient(160deg, #24132b 0%, #52213b 48%, #984333 100%);
+      --mist-color: rgba(253, 186, 116, 0.14);
+      --mist-low-color: rgba(251, 146, 60, 0.13);
+      --sunset-glow: rgba(255, 143, 66, 0.24);
+      --card-border: rgba(253, 186, 116, 0.58);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-grad);
+      margin: 0;
+      padding: 16px 12px 96px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100dvh;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.65s ease;
+    }
+
+    #bogorEffectCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+
+    .bogor-mist {
+      position: fixed;
+      width: 190%;
+      height: 230px;
+      left: -45%;
+      top: 7%;
+      background: radial-gradient(ellipse at center, var(--mist-color) 0%, transparent 72%);
+      filter: blur(20px);
+      pointer-events: none;
+      z-index: 0;
+      animation: driftMistTop 16s ease-in-out infinite alternate;
+    }
+
+    .bogor-mist-layer-2 {
+      position: fixed;
+      width: 200%;
+      height: 210px;
+      left: -50%;
+      bottom: 64px;
+      background: radial-gradient(ellipse at center, var(--mist-low-color) 0%, transparent 74%);
+      filter: blur(22px);
+      pointer-events: none;
+      z-index: 0;
+      animation: driftMistBottom 20s ease-in-out infinite alternate;
+    }
+
+    .bogor-sunset-glow {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 78% 22%, var(--sunset-glow) 0%, rgba(232, 93, 4, 0.08) 42%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.75s ease;
+    }
+
+    @keyframes driftMistTop {
+      0% { transform: translateX(-4%) translateY(0px); }
+      100% { transform: translateX(4%) translateY(10px); }
+    }
+
+    @keyframes driftMistBottom {
+      0% { transform: translateX(4%) translateY(0px); }
+      100% { transform: translateX(-4%) translateY(-8px); }
+    }
+
+    .bogor-siluet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.36;
+    }
+
+    .jam-wib-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3c72;
+      background: #eef4ff;
+      border: 1px solid #c7d9f8;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.975);
+      padding: 22px 16px 24px;
+      border-radius: 16px;
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+      width: 100%;
+      max-width: 540px;
+      min-width: 0;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      margin: auto;
+      backdrop-filter: blur(3px);
+    }
+
+    .logo-img {
+      width: 84px;
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+      margin-bottom: 6px;
+      background: transparent;
+    }
+
+    h2 {
+      color: #1e3c72;
+      margin: 4px 0 14px;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    .lobby-box {
+      margin-top: 6px;
+      margin-bottom: 10px;
+      padding: 16px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      text-align: center;
+    }
+
+    .lobby-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 6px;
+    }
+
+    .lobby-desc {
+      font-size: 13px;
+      color: #475569;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .mode-container {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-mode {
+      flex: 1;
+      min-height: 58px;
+      padding: 9px 7px;
+      font-weight: 700;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #ffffff;
+      font-size: 12px;
+      line-height: 1.25;
+      transition: 0.2s;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .btn-mode-sub {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.98;
+      line-height: 1.2;
+    }
+
+    .btn-mode-pagi {
+      background: linear-gradient(180deg, #fff947 0%, #ffe600 100%);
+      color: #090d16;
+      border-color: #d4b800;
+      box-shadow: 0 4px 14px rgba(255, 230, 0, 0.65);
+    }
+
+    .btn-mode-pulang {
+      background-color: #c62828;
+      color: #ffffff;
+    }
+
+    .btn-mode-apel {
+      background-color: #1565c0;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 10px 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-mode-apel .btn-mode-sub {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .btn-mode.active {
+      border-color: #090d16;
+      box-shadow: 0 0 0 2.5px rgba(255, 245, 46, 0.95), 0 4px 14px rgba(0, 0, 0, 0.24);
+    }
+
+    .btn-mode:disabled,
+    .btn-mode.locked {
+      background: #78909c;
+      color: #ffffff;
+      opacity: 0.88;
+      cursor: not-allowed;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .badge-mode {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .badge-pagi {
+      background-color: #fff200;
+      color: #090d16;
+      border: 1.5px solid #c2a800;
+      box-shadow: 0 2px 10px rgba(255, 242, 0, 0.6);
+    }
+
+    .badge-apel { background-color: #e3f2fd; color: #1565c0; font-size: 13.5px; }
+    .badge-pulang { background-color: #ffebee; color: #c62828; }
+
+    .notice-apel-jam {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #8d6e00;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      line-height: 1.4;
+      display: none;
+    }
+
+    label {
+      font-weight: 700;
+      color: #263238;
+      display: block;
+      margin-top: 13px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    input[type="search"],
+    input[type="text"],
+    select {
+      width: 100%;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 11px 12px;
+      border: 1.5px solid #b0bec5;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1.35;
+      background-color: #ffffff;
+      color: #111827;
+    }
+
+    .search-nama-input {
+      min-height: 40px !important;
+      padding: 8px 11px !important;
+      font-size: 14px !important;
+      margin-bottom: 7px;
+      background-color: #f8fafc !important;
+    }
+
+    .dl-manual-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      text-align: left;
+    }
+
+    .dl-manual-box label {
+      margin-top: 0;
+      color: #1e3a8a;
+    }
+
+    .apel-pusat-info {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      color: #0d47a1;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    input:disabled,
+    select:disabled {
+      background-color: #e5e7eb;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .hint-text {
+      display: block;
+      text-align: left;
+      font-size: 12px;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .shift-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      text-align: left;
+    }
+
+    .shift-box label {
+      margin-top: 0;
+      color: #0369a1;
+    }
+
+    .shift-note {
+      display: block;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0c4a6e;
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .pulang-jam-status {
+      display: block;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      line-height: 1.35;
+    }
+
+    .pulang-jam-status.terbuka {
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .pulang-jam-status.peringatan-telat {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .pulang-jam-status.terkunci-jam {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .gps-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #dbe4ee;
+      text-align: left;
+    }
+
+    .gps-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-gps {
+      font-size: 13px;
+      color: #1e3c72;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .btn-cek-gps {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #90a4ae;
+      background: #ffffff;
+      color: #1e3c72;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-cek-gps:disabled {
+      background: #e5e7eb;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .panduan-izin {
+      margin-top: 7px;
+      font-size: 12px;
+      color: #546e7a;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .rekap-box {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      text-align: left;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    .rekap-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .rekap-list {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .rekap-list li {
+      margin-bottom: 2px;
+    }
+
+    .info-status-waktu {
+      font-size: 13px;
+      color: #c62828;
+      margin-top: 6px;
+      display: block;
+      font-weight: 700;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    #submitBtn {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 16px;
+      margin-top: 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      touch-action: manipulation;
+      line-height: 1.3;
+    }
+
+    #submitBtn.mode-pagi,
+    #submitBtn.mode-pagi:disabled {
+      background: linear-gradient(180deg, #fff947 0%, #ffe600 100%);
+      color: #090d16;
+      border: 1.5px solid #c2a800;
+      box-shadow: 0 4px 14px rgba(255, 230, 0, 0.65);
+    }
+
+    #submitBtn.mode-apel,
+    #submitBtn.mode-apel:disabled {
+      background-color: #1565c0;
+      color: #ffffff;
+      font-size: 15.5px;
+    }
+
+    #submitBtn.mode-pulang,
+    #submitBtn.mode-pulang:disabled {
+      background-color: #c62828;
+      color: #ffffff;
+    }
+
+    #submitBtn:disabled {
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    #message {
+      text-align: center;
+      font-weight: 700;
+      margin-top: 14px;
+      font-size: 14px;
+      white-space: pre-line;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 18px 13px; border-radius: 14px; }
+      h2 { font-size: 17px; }
+      .mode-container { flex-direction: column; gap: 8px; }
+      .btn-mode-apel { font-size: 15px; min-height: 62px; }
+      .btn-mode-apel .btn-mode-sub { font-size: 12px; }
+      .gps-row { flex-direction: column; align-items: stretch; }
+      .btn-cek-gps { width: 100%; text-align: center; }
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 28px 20px 96px; align-items: center; }
+      .card { padding: 28px 26px; }
+      .logo-img { width: 94px; }
+    }
+  </style>
+</head>
+<body class="theme-pagi">
+  <canvas id="bogorEffectCanvas" aria-hidden="true"></canvas>
+  <div class="bogor-sunset-glow" aria-hidden="true"></div>
+  <div class="bogor-mist" aria-hidden="true"></div>
+  <div class="bogor-mist-layer-2" aria-hidden="true"></div>
+
+  <svg class="bogor-siluet" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,110 L0,68 Q180,28 360,72 T740,62 Q960,24 1200,66 L1200,110 Z" fill="#091920"></path>
+    <path d="M585,110 L592,48 L600,24 L608,48 L615,110 Z" fill="#091920"></path>
+    <path d="M600,20 C618,28 625,44 614,56 C608,45 602,38 600,20 Z" fill="#091920"></path>
+  </svg>
+
+  <div class="card">
+    <div>
+      <a href="https://dishub.bogorkab.go.id" target="_blank" title="Dishub Kabupaten Bogor">
+        <img src="https://cdn.phototourl.com/member/2026-11-10-f55a15e6-df95-46af-816d-66840b469547.png" alt="Logo Dishub" class="logo-img">
+      </a>
+    </div>
+
+    <div>
+      <span id="jamWibIndicator" class="jam-wib-pill">🕒 Waktu WIB: --:--:--</span>
+    </div>
+    <h2 id="judulHeader">Absen Masuk, Pulang & Apel<br>Dishub Kabupaten Bogor</h2>
+
+    <div class="mode-container" id="menuMode">
+      <button type="button" id="btnModePagi" class="btn-mode btn-mode-pagi locked" disabled onclick="pilihMode('pagi')">
+        <span>🟡 Absen Masuk</span>
+        <span class="btn-mode-sub">(khusus PPPK PW &amp; PPPK Non PW)</span>
+      </button>
+      <button type="button" id="btnModePulang" class="btn-mode btn-mode-pulang locked" disabled onclick="pilihMode('pulang')">
+        <span>🔴 Absen Pulang</span>
+        <span class="btn-mode-sub">(khusus PPPK PW &amp; PPPK Non PW)</span>
+      </button>
+      <button type="button" id="btnModeApel" class="btn-mode btn-mode-apel locked" disabled onclick="pilihMode('apel')">
+        <span>🔵 Absen Apel Pagi</span>
+        <span class="btn-mode-sub">(ASN &amp; PPPK PW/PPPK Non PW)</span>
+      </button>
+    </div>
+
+    <div id="lobbyBox" class="lobby-box">
+      <p class="lobby-title">🏛️ Selamat Datang di Lobby Absensi</p>
+      <p class="lobby-desc">Silakan pilih salah satu menu di atas (<strong>Absen Masuk</strong>, <strong>Absen Pulang</strong>, atau <strong>Absen Apel Pagi</strong>) untuk membuka formulir absensi.</p>
+    </div>
+
+    <div id="badgeMode" class="badge-mode" style="display: none;"></div>
+    <div id="noticeApelJam" class="notice-apel-jam"></div>
+
+    <form id="absensiForm" style="display: none;" novalidate onsubmit="handleFormSubmit(event)">
+      <div id="wrapperKategori">
+        <label for="kategoriSelect">Kategori Pegawai:</label>
+        <select id="kategoriSelect" onchange="gantiKategoriPegawai(); perbaruiRekapKonfirmasi();">
+          <option value="pw">PPPK Paruh Waktu (PW)</option>
+          <option value="nonpw">PPPK Non PW</option>
+        </select>
+      </div>
+
+      <label for="namaSelect">Pilih Nama Pegawai:</label>
+      <input
+        type="search"
+        id="cariNamaInput"
+        class="search-nama-input"
+        placeholder="🔍 Ketik nama pegawai untuk menyaring..."
+        oninput="saringOpsiNama()"
+        disabled
+      >
+      <select id="namaSelect" onchange="sinkronkanBidangDanJabatan(); perbaruiRekapKonfirmasi();" disabled>
+        <option value="">-- Memuat nama pegawai... --</option>
+      </select>
+
+      <label for="bidangSelect">Bidang / Sekretariat / Unit:</label>
+      <select id="bidangSelect" onchange="sinkronkanShiftOtomatis(); perbaruiRekapKonfirmasi();" disabled>
+        <option value="">-- Pilih Bidang / Sekretariat / Unit --</option>
+      </select>
+
+      <label for="jabatanSelect">Jabatan:</label>
+      <select id="jabatanSelect" onchange="sinkronkanShiftOtomatis(); perbaruiRekapKonfirmasi();" disabled>
+        <option value="">-- Pilih Jabatan --</option>
+      </select>
+      <span class="hint-text">ℹ️ Nama, jabatan, dan unit kerja yang sama persis otomatis digabung menjadi 1 pilihan &amp; mengikuti waktu shift khusus jika tersedia.</span>
+
+      <div id="wrapperShift" class="shift-box" style="display: none;">
+        <label for="shiftSelect">Shift / Jam Kerja (Khusus Absen Masuk &amp; Pulang):</label>
+        <select id="shiftSelect" onchange="sinkronkanStatusJamOperasional(); perbaruiRekapKonfirmasi();"></select>
+        <span id="infoShift" class="shift-note">🕒 Pilih pegawai atau bidang untuk memuat shift yang sesuai.</span>
+        <span id="statusJamPulang" class="pulang-jam-status" style="display: none;"></span>
+      </div>
+
+      <div id="wrapperStatus">
+        <label for="statusSelect">Status Kehadiran:</label>
+        <select id="statusSelect" onchange="saatStatusKehadiranBerubah()"></select>
+        <span id="infoStatus" class="info-status-waktu"></span>
+      </div>
+
+      <div id="wrapperLokasiPenempatan">
+        <label for="lokasiSelect">Pilih Lokasi Penempatan:</label>
+        <input
+          type="search"
+          id="cariLokasiInput"
+          class="search-nama-input"
+          placeholder="🔍 Ketik lokasi penempatan untuk menyaring..."
+          oninput="saringOpsiLokasi()"
+        >
+        <select id="lokasiSelect" onchange="saatLokasiBerubah()">
+          <option value="">-- Pilih Lokasi Penempatan --</option>
+          <option value="Pos Babakan Madang">Pos Babakan Madang</option>
+          <option value="Pos Bojong Gede">Pos Bojong Gede</option>
+          <option value="Pos Ciampea">Pos Ciampea</option>
+          <option value="Pos Ciawi">Pos Ciawi</option>
+          <option value="Pos Cibinong">Pos Cibinong</option>
+          <option value="Pos Cibungbulang">Pos Cibungbulang</option>
+          <option value="Pos Cigombong">Pos Cigombong</option>
+          <option value="Pos Cigudeg">Pos Cigudeg</option>
+          <option value="Pos Cileungsi">Pos Cileungsi</option>
+          <option value="Pos Ciomas">Pos Ciomas</option>
+          <option value="Lapangan Sakura">Lapangan Sakura</option>
+          <option value="JP Apartment Bogor">JP Apartment Bogor</option>
+          <option value="Pos Cisarua">Pos Cisarua</option>
+          <option value="Pos Ciseeng">Pos Ciseeng</option>
+          <option value="Pos Citeureup">Pos Citeureup</option>
+          <option value="Pos Dramaga">Pos Dramaga</option>
+          <option value="Pos Gunung Putri">Pos Gunung Putri</option>
+          <option value="Pos Jonggol">Pos Jonggol</option>
+          <option value="Borces">Borces</option>
+          <option value="Pos Bomang">Pos Bomang</option>
+          <option value="Pos Karadenan">Pos Karadenan</option>
+          <option value="Pos Leuwiliang">Pos Leuwiliang</option>
+          <option value="Pos Parung">Pos Parung</option>
+          <option value="Pos Parung Panjang">Pos Parung Panjang</option>
+          <option value="Pos Tegar Beriman">Pos Tegar Beriman</option>
+          <option value="Pos Sentul/Panca Karsa">Pos Sentul/Panca Karsa</option>
+          <option value="Pos Hambalang">Pos Hambalang</option>
+          <option value="Kantor Pemda">Kantor Pemda</option>
+          <option value="DPMPTSP Kabupaten Bogor">DPMPTSP Kabupaten Bogor</option>
+          <option value="Kantor Dinas Perhubungan Pusat">Kantor Dinas Perhubungan Pusat</option>
+          <option value="Terminal Cibinong">Terminal Cibinong</option>
+          <option value="Terminal Bojong Gede">Terminal Bojong Gede</option>
+          <option value="Skybridge Bojong Gede">Skybridge Bojong Gede</option>
+          <option value="Terminal Laladon">Terminal Laladon</option>
+          <option value="Terminal Jasinga">Terminal Jasinga</option>
+          <option value="UPT I Cibinong">UPT I Cibinong</option>
+          <option value="UPT II Cileungsi">UPT II Cileungsi</option>
+          <option value="UPT III Ciawi">UPT III Ciawi</option>
+          <option value="UPT IV Leuwiliang">UPT IV Leuwiliang</option>
+          <option value="UPT V Jasinga">UPT V Jasinga</option>
+        </select>
+      </div>
+
+      <div id="infoApelKantorPusat" class="apel-pusat-info" style="display: none;">
+        🏛️ Absen Apel Pagi khusus <strong>Kantor Dinas Perhubungan Pusat</strong> (titik GPS otomatis Kantor Pusat).
+      </div>
+
+      <div id="wrapperLokasiDlManual" class="dl-manual-box" style="display: none;">
+        <label for="lokasiDlManualInput">Lokasi / Tujuan Dinas Luar (DL) — Ketik Sendiri:</label>
+        <input
+          type="text"
+          id="lokasiDlManualInput"
+          placeholder="Contoh: Survei Lapangan Jl. Raya Bogor / Rapat di Bandung..."
+          oninput="perbaruiRekapKonfirmasi()"
+        >
+        <span class="hint-text">🚗 Khusus status <strong>DL</strong>: pilih lokasi dinonaktifkan, ketik lokasi/tujuan dinas luar secara manual, dan bebas kirim absen tanpa batasan titik lokasi GPS.</span>
+      </div>
+
+      <div class="gps-box" id="gpsBox">
+        <div class="gps-row">
+          <span id="infoGps" class="info-gps">📍 Pilih lokasi penempatan untuk memeriksa GPS.</span>
+          <button type="button" id="btnCekUlangGps" class="btn-cek-gps" onclick="cekUlangGpsManual()">🔄 Cek Ulang GPS</button>
+        </div>
+        <div id="panduanIzin" class="panduan-izin"></div>
+      </div>
+
+      <div class="rekap-box" id="rekapKonfirmasiBox">
+        <div class="rekap-title">📋 Ringkasan Sebelum Kirim</div>
+        <ul class="rekap-list" id="rekapDaftar"></ul>
+      </div>
+
+      <button type="submit" id="submitBtn" class="mode-pagi">Kirim Absen Masuk (khusus PPPK PW &amp; PPPK Non PW)</button>
+    </form>
+
+    <div id="message">🔄 Memeriksa status perangkat &amp; data absensi hari ini...</div>
+  </div>
+<script>
+    (function () {
+      const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1dnX9xaDAa7iqI-6urMn4lsT5y066EFKEyK1YHYRUpbg6uLU9gtLzLHVzR4fUQNPf/exec';
+
+      function createRunner(successHandler, failureHandler) {
+        function callGet(action, params) {
+          const url = new URL(GAS_API_URL);
+          url.searchParams.set('action', action);
+          Object.keys(params || {}).forEach(function (k) {
+            if (params[k] !== undefined && params[k] !== null) {
+              url.searchParams.set(k, String(params[k]));
+            }
+          });
+          fetch(url.toString(), { method: 'GET', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              if (!json || json.ok === false) {
+                throw new Error((json && json.error) || 'Gagal mengambil data dari server.');
+              }
+              if (typeof successHandler === 'function') successHandler(json.data);
+            })
+            .catch(function (err) {
+              if (typeof failureHandler === 'function') failureHandler(err);
+            });
+        }
+
+        function callPost(action, args) {
+          fetch(GAS_API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: action, args: args })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              if (!json || json.ok === false) {
+                throw new Error((json && json.error) || 'Gagal mengirim data ke server.');
+              }
+              if (typeof successHandler === 'function') successHandler(json.data);
+            })
+            .catch(function (err) {
+              if (typeof failureHandler === 'function') failureHandler(err);
+            });
+        }
+
+        return {
+          withSuccessHandler: function (fn) {
+            return createRunner(fn, failureHandler);
+          },
+          withFailureHandler: function (fn) {
+            return createRunner(successHandler, fn);
+          },
+          getStatusKunciSemuaModeFile: function (kategori, deviceToken) {
+            callGet('getStatusKunciSemuaModeFile', {
+              kategori: kategori,
+              deviceToken: deviceToken
+            });
+          },
+          getDataPegawaiGabunganFile: function (kategori) {
+            callGet('getDataPegawaiGabunganFile', { kategori: kategori });
+          },
+          getDataPegawaiApelGabFile: function () {
+            callGet('getDataPegawaiApelGabFile', {});
+          },
+          catatAbsenPagiGabFile: function () {
+            callPost('catatAbsenPagiGabFile', Array.prototype.slice.call(arguments));
+          },
+          catatAbsenPulangGabFile: function () {
+            callPost('catatAbsenPulangGabFile', Array.prototype.slice.call(arguments));
+          },
+          catatAbsenApelPagiGabFile: function () {
+            callPost('catatAbsenApelPagiGabFile', Array.prototype.slice.call(arguments));
+          }
+        };
+      }
+
+      if (!window.google) window.google = {};
+      if (!window.google.script) window.google.script = {};
+      if (!window.google.script.run) {
+        Object.defineProperty(window.google.script, 'run', {
+          get: function () {
+            return createRunner(null, null);
+          },
+          configurable: true
+        });
+      }
+    })();
+  </script>
+  <script>
+    const MAX_RADIUS_METER = 250;
+    const APEL_BUKA_MENIT = 7 * 60 + 30;  // 07:30 WIB
+    const APEL_BATAS_MENIT = 7 * 60 + 45; // 07:45 WIB (lewat -> waktu berwarna merah)
+    const APEL_TUTUP_MENIT = 16 * 60 + 30; // 16:30 WIB
+    const LOKASI_KANTOR_PUSAT = "Kantor Dinas Perhubungan Pusat";
+
+    const KOORDINAT_LOKASI = {
+      "Pos Babakan Madang": { lat: "-6.592832576900279", lon: "106.89076228726028" },
+      "Pos Bojong Gede": { lat: "-6.478752943467928", lon: "106.79955823847485" },
+      "Pos Ciampea": { lat: "-6.555463", lon: "106.695639" },
+      "Pos Ciawi": { lat: "-6.71395597575777", lon: "106.8928185071139" },
+      "Pos Cibinong": { lat: "-6.467285283756842", lon: "106.8539715914682" },
+      "Pos Cibungbulang": { lat: "-6.574675", lon: "106.666956" },
+      "Pos Cigombong": { lat: "-6.750621", lon: "106.800088" },
+      "Pos Cigudeg": { lat: "-6.547718", lon: "106.533856" },
+      "Pos Cileungsi": { lat: "-6.406983591510756", lon: "106.96916569999999" },
+      "Pos Ciomas": { lat: "-6.606912810683212", lon: "106.76295338863162" },
+      "Lapangan Sakura": { lat: "-6.618897184710202", lon: "106.78383855767106" },
+      "JP Apartment Bogor": { lat: "-6.574057104538138", lon: "106.7509883711645" },
+      "Pos Cisarua": { lat: "-6.670104", lon: "106.926941" },
+      "Pos Ciseeng": { lat: "-6.448860998884789", lon: "106.6988494396215" },
+      "Pos Citeureup": { lat: "-6.487138", lon: "106.878936" },
+      "Pos Dramaga": { lat: "-6.565732", lon: "106.735368" },
+      "Pos Gunung Putri": { lat: "-6.448424213460251", lon: "106.91053793872531" },
+      "Pos Jonggol": { lat: "-6.467620440339153", lon: "107.06609245767103" },
+      "Borces": { lat: "-6.524073883576524", lon: "106.7615230734277" },
+      "Pos Bomang": { lat: "-6.475503927672609", lon: "106.72896684972612" },
+      "Pos Karadenan": { lat: "-6.518821", lon: "106.808695" },
+      "Pos Leuwiliang": { lat: "-6.571743", lon: "106.627608" },
+      "Pos Parung": { lat: "-6.420153284429627", lon: "106.7329478288355" },
+      "Pos Parung Panjang": { lat: "-6.339815183970096", lon: "106.57454047602629" },
+      "Pos Tegar Beriman": { lat: "-6.480598", lon: "106.824134" },
+      "Pos Sentul/Panca Karsa": { lat: "-6.532278", lon: "106.853028" },
+      "Pos Hambalang": { lat: "-6.589664169908962", lon: "106.85528599999999" },
+      "Kantor Pemda": { lat: "-6.482785936614855", lon: "106.8313317889566" },
+      "DPMPTSP Kabupaten Bogor": { lat: "-6.481545363381991", lon: "106.82756328583118" },
+      "Kantor Dinas Perhubungan Pusat": { lat: "-6.529721408742908", lon: "106.83012368974589" },
+      "Terminal Cibinong": { lat: "-6.468176", lon: "106.854821" },
+      "Terminal Bojong Gede": { lat: "-6.498488", lon: "106.793174" },
+      "Skybridge Bojong Gede": { lat: "-6.4904121487669", lon: "106.79357622883552" },
+      "Terminal Laladon": { lat: "-6.576634", lon: "106.753110" },
+      "Terminal Jasinga": { lat: "-6.486365", lon: "106.480450" },
+      "UPT I Cibinong": { lat: "-6.485835427756919", lon: "106.85932134048029" },
+      "UPT II Cileungsi": { lat: "-6.407150259264606", lon: "106.96920630302273" },
+      "UPT III Ciawi": { lat: "-6.661927", lon: "106.853020" },
+      "UPT IV Leuwiliang": { lat: "-6.569986461675509", lon: "106.67677332788355" },
+      "UPT V Jasinga": { lat: "-6.486365", lon: "106.480450" }
+    };
+
+    const DAFTAR_LOKASI_GLOBAL = Object.keys(KOORDINAT_LOKASI);
+
+    let modeAktif = null;
+    let labelTombolAktif = 'Kirim Absen Masuk (khusus PPPK PW & PPPK Non PW)';
+    let daftarPegawaiAktif = [];
+    let daftarJabatanGlobal = [];
+    let statusGpsTeks = 'Belum diperiksa';
+    let jamTimerId = null;
+    let statusKunciSiap = false;
+    let grupShiftAktif = 'UMUM';
+    let shiftTercatatPegawaiAktif = '';
+    let gpsValidDalamRadius = false;
+
+    let statusKunciServer = {
+      pagi: false,
+      pulang: false,
+      apel: false
+    };
+
+    function isHariJumatWib() {
+      try {
+        var wd = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Jakarta',
+          weekday: 'short'
+        }).format(new Date());
+        return wd === 'Fri';
+      } catch (e) {
+        return new Date().getDay() === 5;
+      }
+    }
+
+    function deteksiGrupShiftClient(teks, fallbackGrup) {
+      var s = String(teks || '').toUpperCase();
+      if (s.indexOf('ATCS') !== -1) return 'ATCS';
+      if (s.indexOf('MANAJEMEN DAN REKAYASA LALU LINTAS') !== -1 || s.indexOf('MRLL') !== -1) return 'MRLL';
+      if (s.indexOf('SKYBRIDGE') !== -1 && (s.indexOf('KEAMANAN') !== -1 || s.indexOf('KEBERSIHAN') !== -1)) return 'SKYBRIDGE_KK';
+      if (s.indexOf('KEAMANAN KANTOR PUSAT') !== -1) return 'KEAMANAN_PUSAT';
+      if (s.indexOf('KEBERSIHAN KANTOR PUSAT') !== -1) return 'KEBERSIHAN_PUSAT';
+
+      if (fallbackGrup && fallbackGrup !== 'UMUM') {
+        return fallbackGrup;
+      }
+
+      if (s.indexOf('SKYBRIDGE') !== -1) return 'SKYBRIDGE_KK';
+      return fallbackGrup || 'UMUM';
+    }
+
+    function getOpsiShiftByGrup(grup) {
+      var jumat = isHariJumatWib();
+      var jamKerjaUmum = jumat ? '07.30 - 16.30 (Khusus Jumat)' : '07.30 - 16.00';
+
+      if (grup === 'ATCS' || grup === 'MRLL') {
+        return [
+          'Shift 1 (05.00 - 13.30)',
+          jumat ? 'Shift 2 (07.30 - 16.30)' : 'Shift 2 (07.30 - 16.00)',
+          'Shift 3 (13.30 - 22.00)'
+        ];
+      }
+      if (grup === 'SKYBRIDGE_KK') {
+        return [
+          'Shift 1 (06.00 - 14.00)',
+          'Shift 2 (14.00 - 22.00)',
+          'Shift 3 (22.00 - 06.00)'
+        ];
+      }
+      if (grup === 'KEAMANAN_PUSAT') {
+        return [
+          'Shift 1 (06.00 - 18.00)',
+          'Shift 2 (18.00 - 06.00)'
+        ];
+      }
+      if (grup === 'KEBERSIHAN_PUSAT') {
+        return [
+          'Jam Kerja Kebersihan (06.00 - 17.00)'
+        ];
+      }
+      return [
+        jamKerjaUmum
+      ];
+    }
+
+    function sesuaikanShiftTercatatDenganHari_(shiftText) {
+      var str = String(shiftText || '').trim();
+      if (!str) return '';
+      if (isHariJumatWib() && str.indexOf('07.30 - 16.00') !== -1) {
+        return str.replace(/07\.30\s*-\s*16\.00/g, '07.30 - 16.30');
+      }
+      return str;
+    }
+
+    function getInfoShiftByGrup(grup) {
+      if (grup === 'ATCS') {
+        return '🕒 ATCS: Shift 1 (05.00 - 13.30), Shift 2 (07.30 - 16.00 | Jumat 07.30 - 16.30), Shift 3 (13.30 - 22.00).';
+      }
+      if (grup === 'MRLL') {
+        return '🕒 Seksi Manajemen & Rekayasa Lalu Lintas: Shift 1 (05.00 - 13.30), Shift 2 (07.30 - 16.00 | Jumat 07.30 - 16.30), Shift 3 (13.30 - 22.00).';
+      }
+      if (grup === 'SKYBRIDGE_KK') {
+        return '🕒 Keamanan & Kebersihan Skybridge: Shift 1 (06.00 - 14.00), Shift 2 (14.00 - 22.00), Shift 3 (22.00 - 06.00).';
+      }
+      if (grup === 'KEAMANAN_PUSAT') {
+        return '🕒 Keamanan Kantor Pusat: Shift 1 (06.00 - 18.00), Shift 2 (18.00 - 06.00).';
+      }
+      if (grup === 'KEBERSIHAN_PUSAT') {
+        return '🕒 Kebersihan Kantor Pusat: 06.00 - 17.00.';
+      }
+      return '🕒 Jam Kerja Umum: 07.30 - 16.00 (Khusus Jumat: 07.30 - 16.30) • Absen Masuk mulai 06:00 WIB (lewat 07:30 WIB waktu berwarna merah = telat).';
+    }
+
+    function formatMenitKeJamClient(totalMenit) {
+      var norm = ((totalMenit % 1440) + 1440) % 1440;
+      var jj = String(Math.floor(norm / 60)).padStart(2, '0');
+      var mm = String(norm % 60).padStart(2, '0');
+      return jj + ':' + mm;
+    }
+
+    function ekstrakJamAwalShiftMenitClient(shiftText) {
+      var matches = String(shiftText || '').match(/(\d{1,2})[.:](\d{2})/g);
+      if (!matches || matches.length < 1) {
+        return 6 * 60;
+      }
+      var awalRaw = matches[0];
+      var parts = awalRaw.split(/[.:]/);
+      var jam = parseInt(parts[0], 10);
+      var menit = parseInt(parts[1], 10);
+      if (isNaN(jam) || isNaN(menit)) return 6 * 60;
+      return jam * 60 + menit;
+    }
+
+    function ekstrakJamAkhirShiftMenitClient(shiftText) {
+      var matches = String(shiftText || '').match(/(\d{1,2})[.:](\d{2})/g);
+      var defaultAkhir = isHariJumatWib() ? (16 * 60 + 30) : (16 * 60);
+      if (!matches || matches.length < 2) {
+        return defaultAkhir;
+      }
+      var akhirRaw = matches[matches.length - 1];
+      var parts = akhirRaw.split(/[.:]/);
+      var jam = parseInt(parts[0], 10);
+      var menit = parseInt(parts[1], 10);
+      if (isNaN(jam) || isNaN(menit)) return defaultAkhir;
+      return jam * 60 + menit;
+    }
+
+    function isShiftJamKerjaUmumClient(shiftText) {
+      var s = String(shiftText || '').toLowerCase();
+      return !s ||
+        s.indexOf('07.30 - 16.00') !== -1 ||
+        s.indexOf('07.30 - 16.30') !== -1 ||
+        s.indexOf('jam kerja') !== -1;
+    }
+
+    function cekStatusWaktuMasukByShift(shiftText) {
+      var sekarang = getMenitWibSekarang();
+      var isUmum = isShiftJamKerjaUmumClient(shiftText);
+      var jamAwal = isUmum ? (6 * 60) : ekstrakJamAwalShiftMenitClient(shiftText);
+      var labelJam = formatMenitKeJamClient(jamAwal);
+      var batasTelat = 7 * 60 + 30;
+
+      if (jamAwal >= 17 * 60) {
+        var bolehMalam = (sekarang >= jamAwal) || (sekarang <= 11 * 60);
+        return {
+          boleh: bolehMalam,
+          terlambat: false,
+          jamAwalLabel: labelJam,
+          pesan: bolehMalam
+            ? ('✅ Jam Absen Masuk untuk ' + shiftText + ' sudah dibuka (mulai pukul ' + labelJam + ' WIB).')
+            : ('⏰ Absen Masuk untuk ' + shiftText + ' dibuka mulai pukul ' + labelJam + ' WIB.')
+        };
+      }
+
+      var boleh = sekarang >= jamAwal;
+      if (!boleh) {
+        return {
+          boleh: false,
+          terlambat: false,
+          jamAwalLabel: labelJam,
+          pesan: '⏰ Absen Masuk untuk ' + (shiftText || 'Jam Kerja') + ' belum dibuka. Baru dibuka mulai pukul ' + labelJam + ' WIB.'
+        };
+      }
+
+      var terlambat = isUmum && (sekarang > batasTelat);
+      return {
+        boleh: true,
+        terlambat: terlambat,
+        jamAwalLabel: labelJam,
+        pesan: terlambat
+          ? ('⏰ Lewat dari jam 07:30 WIB • Waktu di sheet akan ditandai merah (telat absen masuk).')
+          : (isUmum
+            ? '✅ Jam Absen Masuk (mulai 06:00 WIB) aktif • Lewat pukul 07:30 WIB waktu di sheet jadi merah (telat).'
+            : ('✅ Jam Absen Masuk untuk ' + shiftText + ' sudah dibuka (mulai pukul ' + labelJam + ' WIB).'))
+      };
+    }
+
+    function cekStatusWaktuPulangByShift(shiftText) {
+      var sekarang = getMenitWibSekarang();
+      if (!shiftText) {
+        var bolehUmum = sekarang >= (13 * 60);
+        return {
+          boleh: bolehUmum,
+          jamAkhirLabel: '13:00',
+          pesan: bolehUmum
+            ? '✅ Jam Absen Pulang sudah dibuka.'
+            : '⏰ Absen Pulang belum dibuka.'
+        };
+      }
+
+      var jamAkhir = ekstrakJamAkhirShiftMenitClient(shiftText);
+      var labelJam = formatMenitKeJamClient(jamAkhir);
+
+      if (jamAkhir === 6 * 60) {
+        var bolehMalam = sekarang >= (6 * 60) && sekarang <= (11 * 60);
+        return {
+          boleh: bolehMalam,
+          jamAkhirLabel: labelJam,
+          pesan: bolehMalam
+            ? ('✅ Jam Absen Pulang untuk ' + shiftText + ' sudah dibuka (pukul ' + labelJam + ' - 11:00 WIB).')
+            : ('⏰ Absen Pulang untuk ' + shiftText + ' dibuka mulai pukul ' + labelJam + ' WIB (s.d. 11:00 WIB).')
+        };
+      }
+
+      var boleh = sekarang >= jamAkhir;
+      return {
+        boleh: boleh,
+        jamAkhirLabel: labelJam,
+        pesan: boleh
+          ? ('✅ Jam Absen Pulang untuk ' + shiftText + ' sudah dibuka (mulai pukul ' + labelJam + ' WIB).')
+          : ('⏰ Absen Pulang untuk ' + shiftText + ' belum dibuka. Baru dibuka pukul ' + labelJam + ' WIB.')
+      };
+    }
+
+    function sinkronkanStatusJamOperasional() {
+      var el = document.getElementById('statusJamPulang');
+      var infoStatus = document.getElementById('infoStatus');
+      var shift = getShiftTerpilih();
+
+      if (!modeAktif || modeAktif === 'apel' || !shift) {
+        if (el) {
+          el.style.display = 'none';
+          el.textContent = '';
+        }
+        return true;
+      }
+
+      if (modeAktif === 'pagi') {
+        var cekMasuk = cekStatusWaktuMasukByShift(shift);
+        if (el) {
+          el.style.display = 'block';
+          el.className = 'pulang-jam-status ' + (!cekMasuk.boleh ? 'terkunci-jam' : (cekMasuk.terlambat ? 'peringatan-telat' : 'terbuka'));
+          el.textContent = cekMasuk.pesan;
+        }
+        if (infoStatus && isShiftJamKerjaUmumClient(shift)) {
+          infoStatus.style.color = cekMasuk.terlambat ? '#c62828' : '#1e3c72';
+          infoStatus.textContent = cekMasuk.terlambat
+            ? '⏰ Lewat dari jam 07:30 WIB • Waktu di sheet menjadi merah menandakan telat absen masuk.'
+            : '🕒 Jam masuk umum: mulai pukul 06:00 WIB • Lewat dari jam 07:30 WIB waktu di sheet berwarna merah (telat absen masuk).';
+        }
+        sinkronkanTombolSubmit(labelTombolAktif, !cekMasuk.boleh);
+        return cekMasuk.boleh;
+      }
+
+      var cekPulang = cekStatusWaktuPulangByShift(shift);
+      if (el) {
+        el.style.display = 'block';
+        el.className = 'pulang-jam-status ' + (cekPulang.boleh ? 'terbuka' : 'terkunci-jam');
+        el.textContent = cekPulang.pesan;
+      }
+
+      sinkronkanTombolSubmit(labelTombolAktif, !(cekPulang.boleh && gpsValidDalamRadius));
+      return cekPulang.boleh;
+    }
+
+    function sinkronkanShiftOtomatis(grupPaksa) {
+      var wrapperShift = document.getElementById('wrapperShift');
+      var shiftSel = document.getElementById('shiftSelect');
+      var infoShift = document.getElementById('infoShift');
+
+      if (!modeAktif || modeAktif === 'apel') {
+        if (wrapperShift) wrapperShift.style.display = 'none';
+        sinkronkanStatusJamOperasional();
+        return;
+      }
+
+      if (wrapperShift) wrapperShift.style.display = 'block';
+      if (!shiftSel) return;
+
+      var bidangVal = (document.getElementById('bidangSelect') && document.getElementById('bidangSelect').value) || '';
+      var jabatanVal = (document.getElementById('jabatanSelect') && document.getElementById('jabatanSelect').value) || '';
+      var lokasiVal = (document.getElementById('lokasiSelect') && document.getElementById('lokasiSelect').value) || '';
+      var grupBaru = deteksiGrupShiftClient(bidangVal + ' ' + jabatanVal + ' ' + lokasiVal, grupPaksa || grupShiftAktif);
+      grupShiftAktif = grupBaru;
+
+      var nilaiSebelumnya = shiftSel.value;
+      var daftarOpsi = getOpsiShiftByGrup(grupBaru);
+      var shiftTercatatHariIni = sesuaikanShiftTercatatDenganHari_(shiftTercatatPegawaiAktif);
+
+      if (shiftTercatatHariIni && daftarOpsi.indexOf(shiftTercatatHariIni) === -1) {
+        daftarOpsi.unshift(shiftTercatatHariIni);
+      }
+
+      shiftSel.innerHTML = '';
+      daftarOpsi.forEach(function(opsiText) {
+        var opt = document.createElement('option');
+        opt.value = opsiText;
+        opt.textContent = opsiText;
+        shiftSel.appendChild(opt);
+      });
+
+      if (shiftTercatatHariIni && daftarOpsi.indexOf(shiftTercatatHariIni) !== -1) {
+        shiftSel.value = shiftTercatatHariIni;
+      } else {
+        var nilaiSebelumnyaDisesuaikan = sesuaikanShiftTercatatDenganHari_(nilaiSebelumnya);
+        var masihTersedia = daftarOpsi.some(function(item) { return item === nilaiSebelumnyaDisesuaikan; });
+        if (masihTersedia) {
+          shiftSel.value = nilaiSebelumnyaDisesuaikan;
+        }
+      }
+
+      if (infoShift) {
+        var labelHari = isHariJumatWib() ? 'Jumat (07.30 - 16.30 aktif)' : 'Hari Biasa (07.30 - 16.00)';
+        infoShift.textContent = labelHari + ' • ' + getInfoShiftByGrup(grupBaru);
+      }
+
+      sinkronkanStatusJamOperasional();
+    }
+
+    function getShiftTerpilih() {
+      if (!modeAktif || modeAktif === 'apel') return '';
+      var shiftSel = document.getElementById('shiftSelect');
+      return shiftSel ? String(shiftSel.value || '').trim() : '';
+    }
+
+    (function initEfekHujanBogor() {
+      var canvas = document.getElementById('bogorEffectCanvas');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      var drops = [];
+      var splashes = [];
+
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function buatTetes() {
+        return {
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight - window.innerHeight,
+          len: 10 + Math.random() * 15,
+          speed: 7.5 + Math.random() * 6.5,
+          drift: -1.2 - Math.random() * 0.8,
+          alpha: 0.16 + Math.random() * 0.22
+        };
+      }
+
+      resize();
+      for (var i = 0; i < 75; i++) drops.push(buatTetes());
+      window.addEventListener('resize', resize);
+
+      function loop() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (var i = 0; i < drops.length; i++) {
+          var d = drops[i];
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.drift * 2.2, d.y + d.len);
+          ctx.strokeStyle = 'rgba(220, 245, 255, ' + d.alpha + ')';
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+
+          d.x += d.drift;
+          d.y += d.speed;
+
+          if (d.y > window.innerHeight - 68) {
+            splashes.push({ x: d.x, y: window.innerHeight - 66, r: 1, alpha: 0.36 });
+            drops[i] = buatTetes();
+            drops[i].y = -15;
+          }
+        }
+
+        for (var j = splashes.length - 1; j >= 0; j--) {
+          var s = splashes[j];
+          ctx.beginPath();
+          ctx.ellipse(s.x, s.y, s.r * 2.3, s.r * 0.65, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(220, 245, 255, ' + s.alpha + ')';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          s.r += 0.95;
+          s.alpha -= 0.032;
+          if (s.alpha <= 0) splashes.splice(j, 1);
+        }
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    function getDeviceToken() {
+      var raw = [
+        navigator.userAgent || '',
+        navigator.platform || '',
+        navigator.language || '',
+        navigator.maxTouchPoints || 0,
+        screen.width || 0,
+        screen.height || 0,
+        screen.colorDepth || 0,
+        'Asia/Jakarta'
+      ].join('|');
+      var h = 2166136261;
+      for (var i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'DEV_DISHUB_' + (h >>> 0).toString(16);
+    }
+    const deviceToken = getDeviceToken();
+
+    function getTanggalHariIniWib() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+    }
+
+    function getMenitWibSekarang() {
+      try {
+        var parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(new Date());
+        var jam = 0;
+        var mnt = 0;
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === 'hour') jam = parseInt(parts[i].value, 10) || 0;
+          if (parts[i].type === 'minute') mnt = parseInt(parts[i].value, 10) || 0;
+        }
+        return jam * 60 + mnt;
+      } catch (e) {
+        var now = new Date();
+        return now.getHours() * 60 + now.getMinutes();
+      }
+    }
+
+    function cekStatusWaktuApelClient() {
+      var m = getMenitWibSekarang();
+      if (m < APEL_BUKA_MENIT) {
+        return { boleh: false, lewatBatas: false, pesan: '⏰ Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW) belum dibuka. Baru dibuka mulai pukul 07:30 WIB.' };
+      }
+      if (m > APEL_TUTUP_MENIT) {
+        return { boleh: false, lewatBatas: true, pesan: '⏰ Waktu Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW) sudah berakhir (07:30 - 16:30 WIB).' };
+      }
+      return { boleh: true, lewatBatas: m > APEL_BATAS_MENIT, pesan: '' };
+    }
+
+    function getKeyKunciMode(mode, kategori) {
+      var suffix = (mode === 'apel') ? 'tunggal' : (kategori || 'pw');
+      return 'dishub_kunci_' + mode + '_' + getTanggalHariIniWib() + '_' + suffix + '_' + deviceToken;
+    }
+
+    function isModeTerkunciLokal(mode, kategori) {
+      if (!statusKunciSiap) return true;
+      if (statusKunciServer && typeof statusKunciServer[mode] === 'boolean') {
+        return statusKunciServer[mode];
+      }
+      try {
+        return localStorage.getItem(getKeyKunciMode(mode, kategori)) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setKunciModeLokal(mode, kategori) {
+      if (statusKunciServer && mode in statusKunciServer) {
+        statusKunciServer[mode] = true;
+      }
+      try {
+        localStorage.setItem(getKeyKunciMode(mode, kategori), '1');
+      } catch (e) {}
+      sinkronkanSemuaTombolMode();
+    }
+
+    function sinkronkanLocalStorageDenganServer(mode, kategori, terkunci) {
+      try {
+        var key = getKeyKunciMode(mode, kategori);
+        if (terkunci) {
+          localStorage.setItem(key, '1');
+        } else {
+          localStorage.removeItem(key);
+        }
+      } catch (e) {}
+    }
+
+    function sinkronkanKunciDariSheet(callback) {
+      var kategori = getKategoriAktif();
+      google.script.run.withSuccessHandler(function(res) {
+        statusKunciSiap = true;
+        if (!res) return;
+        statusKunciServer.pagi = !!res.pagi;
+        statusKunciServer.pulang = !!res.pulang;
+        statusKunciServer.apel = !!res.apel;
+
+        sinkronkanLocalStorageDenganServer('pagi', kategori, statusKunciServer.pagi);
+        sinkronkanLocalStorageDenganServer('pulang', kategori, statusKunciServer.pulang);
+        sinkronkanLocalStorageDenganServer('apel', 'tunggal', statusKunciServer.apel);
+
+        sinkronkanSemuaTombolMode();
+        if (modeAktif === 'apel') {
+          terapkanStatusAksesApel();
+        }
+        if (typeof callback === 'function') {
+          callback(statusKunciServer);
+        }
+      }).withFailureHandler(function() {
+        statusKunciSiap = true;
+        sinkronkanSemuaTombolMode();
+        if (typeof callback === 'function') {
+          callback(statusKunciServer);
+        }
+      }).getStatusKunciSemuaModeFile(kategori, deviceToken);
+    }
+
+    function sinkronkanSemuaTombolMode() {
+      var kategori = getKategoriAktif();
+      var btnPagi = document.getElementById('btnModePagi');
+      var btnApel = document.getElementById('btnModeApel');
+      var btnPulang = document.getElementById('btnModePulang');
+
+      if (!statusKunciSiap) {
+        [btnPagi, btnPulang, btnApel].forEach(function(btn) {
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.add('locked');
+          }
+        });
+        return;
+      }
+
+      if (btnPagi) {
+        if (isModeTerkunciLokal('pagi', kategori)) {
+          btnPagi.disabled = true;
+          btnPagi.classList.add('locked');
+          btnPagi.classList.remove('active');
+          btnPagi.innerHTML = '<span>🔒 Absen Masuk Terkunci</span><span class="btn-mode-sub">(khusus PPPK PW &amp; PPPK Non PW)</span>';
+        } else {
+          btnPagi.disabled = false;
+          btnPagi.classList.remove('locked');
+          btnPagi.innerHTML = '<span>🟡 Absen Masuk</span><span class="btn-mode-sub">(khusus PPPK PW &amp; PPPK Non PW)</span>';
+        }
+      }
+
+      if (btnPulang) {
+        if (isModeTerkunciLokal('pulang', kategori)) {
+          btnPulang.disabled = true;
+          btnPulang.classList.add('locked');
+          btnPulang.classList.remove('active');
+          btnPulang.innerHTML = '<span>🔒 Pulang Terkunci</span><span class="btn-mode-sub">(khusus PPPK PW &amp; PPPK Non PW)</span>';
+        } else {
+          btnPulang.disabled = false;
+          btnPulang.classList.remove('locked');
+          btnPulang.innerHTML = '<span>🔴 Absen Pulang</span><span class="btn-mode-sub">(khusus PPPK PW &amp; PPPK Non PW)</span>';
+        }
+      }
+
+      if (btnApel) {
+        var apelTerkunci = isModeTerkunciLokal('apel', 'tunggal');
+        var waktuApel = cekStatusWaktuApelClient();
+        if (apelTerkunci) {
+          btnApel.disabled = true;
+          btnApel.classList.add('locked');
+          btnApel.classList.remove('active');
+          btnApel.innerHTML = '<span>🔒 Apel Terkunci</span><span class="btn-mode-sub">(ASN &amp; PPPK PW/PPPK Non PW)</span>';
+        } else if (!waktuApel.boleh) {
+          btnApel.disabled = true;
+          btnApel.classList.add('locked');
+          btnApel.innerHTML = '<span>⏰ Apel (07:30)</span><span class="btn-mode-sub">(ASN &amp; PPPK PW/PPPK Non PW)</span>';
+        } else {
+          btnApel.disabled = false;
+          btnApel.classList.remove('locked');
+          btnApel.innerHTML = '<span>🔵 Absen Apel Pagi</span><span class="btn-mode-sub">(ASN &amp; PPPK PW/PPPK Non PW)</span>';
+        }
+      }
+    }
+
+    function getKategoriAktif() {
+      var el = document.getElementById('kategoriSelect');
+      return el ? el.value : 'pw';
+    }
+
+    function isStatusDlAktif() {
+      if (modeAktif === 'pulang') return false;
+      var statusEl = document.getElementById('statusSelect');
+      return !!(statusEl && statusEl.value === 'DL');
+    }
+
+    function getNamaLokasiEfektif() {
+      if (modeAktif === 'apel') {
+        return LOKASI_KANTOR_PUSAT;
+      }
+      if (isStatusDlAktif()) {
+        var dlInput = document.getElementById('lokasiDlManualInput');
+        var teksDl = dlInput ? String(dlInput.value || '').trim() : '';
+        return teksDl ? ('DL - ' + teksDl) : '';
+      }
+      var lokasiEl = document.getElementById('lokasiSelect');
+      return lokasiEl ? String(lokasiEl.value || '').trim() : '';
+    }
+
+    function sinkronkanTampilanLokasiDanDl() {
+      var wrapperLokasi = document.getElementById('wrapperLokasiPenempatan');
+      var infoApelPusat = document.getElementById('infoApelKantorPusat');
+      var cariLokasiInput = document.getElementById('cariLokasiInput');
+      var lokasiSel = document.getElementById('lokasiSelect');
+      var wrapperDl = document.getElementById('wrapperLokasiDlManual');
+      var dlInput = document.getElementById('lokasiDlManualInput');
+      var btnCekGps = document.getElementById('btnCekUlangGps');
+      var infoGps = document.getElementById('infoGps');
+
+      if (modeAktif === 'apel') {
+        if (wrapperLokasi) wrapperLokasi.style.display = 'none';
+        if (infoApelPusat) infoApelPusat.style.display = 'block';
+        if (lokasiSel) {
+          pastikanOpsiAda(lokasiSel, LOKASI_KANTOR_PUSAT);
+          lokasiSel.value = LOKASI_KANTOR_PUSAT;
+          lokasiSel.disabled = true;
+        }
+        if (cariLokasiInput) {
+          cariLokasiInput.value = '';
+          cariLokasiInput.disabled = true;
+        }
+
+        if (isStatusDlAktif()) {
+          if (wrapperDl) wrapperDl.style.display = 'block';
+          if (btnCekGps) btnCekGps.disabled = true;
+          tampilkanPanduanIzinJikaPerlu();
+          statusGpsTeks = 'Bebas GPS (Khusus DL)';
+          if (infoGps) {
+            infoGps.style.color = '#1e3a8a';
+            infoGps.textContent = '🚗 Status DL: Tidak memakai titik lokasi/GPS & bebas kirim absen.';
+          }
+        } else {
+          if (wrapperDl) wrapperDl.style.display = 'none';
+          if (dlInput) dlInput.value = '';
+          if (btnCekGps) btnCekGps.disabled = false;
+          validasiLokasiGPS(false);
+        }
+        return;
+      }
+
+      if (wrapperLokasi) wrapperLokasi.style.display = 'block';
+      if (infoApelPusat) infoApelPusat.style.display = 'none';
+
+      if (isStatusDlAktif()) {
+        if (cariLokasiInput) {
+          cariLokasiInput.value = '';
+          cariLokasiInput.disabled = true;
+          renderOpsiLokasi(DAFTAR_LOKASI_GLOBAL, '');
+        }
+        if (lokasiSel) {
+          lokasiSel.value = '';
+          lokasiSel.disabled = true;
+        }
+        if (wrapperDl) wrapperDl.style.display = 'block';
+        if (btnCekGps) btnCekGps.disabled = true;
+        tampilkanPanduanIzinJikaPerlu();
+        statusGpsTeks = 'Bebas GPS (Khusus DL)';
+        if (infoGps) {
+          infoGps.style.color = '#1e3a8a';
+          infoGps.textContent = '🚗 Status DL: Tidak memakai titik lokasi/GPS & bebas kirim absen.';
+        }
+      } else {
+        if (cariLokasiInput) cariLokasiInput.disabled = false;
+        if (lokasiSel) lokasiSel.disabled = false;
+        if (wrapperDl) wrapperDl.style.display = 'none';
+        if (dlInput) dlInput.value = '';
+        if (btnCekGps) btnCekGps.disabled = false;
+        validasiLokasiGPS(modeAktif === 'pulang');
+      }
+    }
+
+    function saatStatusKehadiranBerubah() {
+      sinkronkanTampilanLokasiDanDl();
+      perbaruiRekapKonfirmasi();
+    }
+
+    function pastikanOpsiAda(selectEl, nilai) {
+      if (!selectEl || !nilai) return;
+      var ada = Array.prototype.some.call(selectEl.options, function(o) { return o.value === nilai; });
+      if (!ada) {
+        var opt = document.createElement('option');
+        opt.value = nilai;
+        opt.textContent = nilai;
+        selectEl.appendChild(opt);
+      }
+    }
+
+    function perbaruiJamWib() {
+      var el = document.getElementById('jamWibIndicator');
+      if (!el) return;
+      try {
+        var now = new Date();
+        var wibStr = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(now).replace(/\./g, ':');
+        el.textContent = '🕒 Waktu WIB: ' + wibStr;
+      } catch (e) {
+        el.textContent = '🕒 Waktu WIB: Aktif';
+      }
+
+      sinkronkanSemuaTombolMode();
+      if (modeAktif === 'apel') {
+        terapkanStatusAksesApel();
+        perbaruiCatatanApel();
+      } else if (modeAktif === 'pagi' || modeAktif === 'pulang') {
+        sinkronkanStatusJamOperasional();
+      }
+    }
+
+    function perbaruiCatatanApel() {
+      var infoStatus = document.getElementById('infoStatus');
+      if (!infoStatus || modeAktif !== 'apel') return;
+      var lewat = getMenitWibSekarang() > APEL_BATAS_MENIT;
+      if (lewat) {
+        infoStatus.style.color = '#c62828';
+        infoStatus.textContent = '⏰ Lewat pukul 07:45 WIB • Waktu di sheet ditandai merah (Keterangan: Hadir Apel).';
+      } else {
+        infoStatus.style.color = '#1565c0';
+        infoStatus.textContent = '🚦 Waktu hadir apel 07:30 - 07:45 WIB • Keterangan di sheet: Hadir Apel.';
+      }
+    }
+
+    function mulaiJamWib() {
+      perbaruiJamWib();
+      if (jamTimerId) clearInterval(jamTimerId);
+      jamTimerId = setInterval(perbaruiJamWib, 1000);
+    }
+
+    function terapkanNuansaBogor(mode) {
+      document.body.classList.remove('theme-pagi', 'theme-apel', 'theme-pulang');
+      if (mode === 'pulang') {
+        document.body.classList.add('theme-pulang');
+      } else if (mode === 'apel') {
+        document.body.classList.add('theme-apel');
+      } else {
+        document.body.classList.add('theme-pagi');
+      }
+    }
+
+    function tampilkanPanduanIzinJikaPerlu(teks) {
+      var box = document.getElementById('panduanIzin');
+      if (!box) return;
+      if (teks) {
+        box.textContent = teks;
+        box.style.display = 'block';
+      } else {
+        box.textContent = '';
+        box.style.display = 'none';
+      }
+    }
+
+    function sinkronkanTombolSubmit(teks, paksaNonaktif) {
+      var btn = document.getElementById('submitBtn');
+      if (!btn) return;
+      if (teks) labelTombolAktif = teks;
+      btn.textContent = labelTombolAktif;
+      btn.disabled = !!paksaNonaktif;
+    }
+
+    function terapkanStatusAksesApel() {
+      var notice = document.getElementById('noticeApelJam');
+      var form = document.getElementById('absensiForm');
+      if (modeAktif !== 'apel') {
+        if (notice) notice.style.display = 'none';
+        return true;
+      }
+
+      if (isModeTerkunciLokal('apel', 'tunggal')) {
+        if (form) form.style.display = 'none';
+        if (notice) {
+          notice.style.display = 'block';
+          notice.textContent = '🔒 Perangkat ini sudah melakukan Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW) hari ini dan terkunci.';
+        }
+        return false;
+      }
+
+      var cekWaktu = cekStatusWaktuApelClient();
+      if (!cekWaktu.boleh) {
+        if (form) form.style.display = 'none';
+        if (notice) {
+          notice.style.display = 'block';
+          notice.textContent = cekWaktu.pesan;
+        }
+        return false;
+      }
+
+      if (notice) notice.style.display = 'none';
+      if (form) form.style.display = 'block';
+      return true;
+    }
+
+    function tampilkanLobbyAwal(status) {
+      modeAktif = null;
+      var lobbyBox = document.getElementById('lobbyBox');
+      var badge = document.getElementById('badgeMode');
+      var notice = document.getElementById('noticeApelJam');
+      var form = document.getElementById('absensiForm');
+      var msg = document.getElementById('message');
+
+      if (lobbyBox) lobbyBox.style.display = 'block';
+      if (badge) badge.style.display = 'none';
+      if (notice) notice.style.display = 'none';
+      if (form) form.style.display = 'none';
+
+      document.getElementById('btnModePagi').classList.remove('active');
+      document.getElementById('btnModePulang').classList.remove('active');
+      document.getElementById('btnModeApel').classList.remove('active');
+
+      if (status && status.pagi && status.pulang && (status.apel || !cekStatusWaktuApelClient().boleh)) {
+        if (msg) {
+          msg.style.color = '#c62828';
+          msg.textContent = '🔒 Semua mode absensi untuk perangkat ini sudah tercatat di sheet hari ini.';
+        }
+      } else if (msg) {
+        msg.style.color = '#1e3c72';
+        msg.textContent = 'Lobby siap — silakan pilih mode absensi di atas.';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      mulaiJamWib();
+      sinkronkanSemuaTombolMode();
+      sinkronkanKunciDariSheet(function(status) {
+        tampilkanLobbyAwal(status);
+      });
+    });
+
+    function pilihMode(mode) {
+      if (!statusKunciSiap) return;
+      modeAktif = mode;
+      gpsValidDalamRadius = false;
+      terapkanNuansaBogor(mode);
+
+      var lobbyBox = document.getElementById('lobbyBox');
+      if (lobbyBox) lobbyBox.style.display = 'none';
+
+      document.getElementById('message').textContent = '🔄 Memeriksa status mode di sheet...';
+      tampilkanPanduanIzinJikaPerlu();
+
+      document.getElementById('btnModePagi').classList.remove('active');
+      document.getElementById('btnModePulang').classList.remove('active');
+      document.getElementById('btnModeApel').classList.remove('active');
+
+      var badge = document.getElementById('badgeMode');
+      var submitBtn = document.getElementById('submitBtn');
+      var wrapperKategori = document.getElementById('wrapperKategori');
+      var wrapperStatus = document.getElementById('wrapperStatus');
+      var statusSelect = document.getElementById('statusSelect');
+      var infoStatus = document.getElementById('infoStatus');
+
+      badge.style.display = 'inline-block';
+      submitBtn.classList.remove('mode-pagi', 'mode-apel', 'mode-pulang');
+
+      if (mode === 'pagi') {
+        document.getElementById('noticeApelJam').style.display = 'none';
+        wrapperKategori.style.display = 'block';
+        document.getElementById('btnModePagi').classList.add('active');
+        badge.className = 'badge-mode badge-pagi';
+        badge.textContent = 'Mode: Absen Masuk (khusus PPPK PW & PPPK Non PW)';
+        submitBtn.classList.add('mode-pagi');
+        labelTombolAktif = 'Kirim Absen Masuk (khusus PPPK PW & PPPK Non PW)';
+        sinkronkanTombolSubmit(labelTombolAktif, true);
+        wrapperStatus.style.display = 'block';
+        statusSelect.innerHTML =
+          '<option value="Hadir">Hadir</option>' +
+          '<option value="Izin">Izin</option>' +
+          '<option value="Sakit">Sakit</option>' +
+          '<option value="Cuti">Cuti</option>' +
+          '<option value="DL">DL</option>' +
+          '<option value="DD">DD</option>' +
+          '<option value="TB">TB</option>';
+        infoStatus.textContent = '';
+        sinkronkanShiftOtomatis();
+      } else if (mode === 'pulang') {
+        document.getElementById('noticeApelJam').style.display = 'none';
+        wrapperKategori.style.display = 'block';
+        document.getElementById('btnModePulang').classList.add('active');
+        badge.className = 'badge-mode badge-pulang';
+        badge.textContent = 'Mode: Absen Pulang (khusus PPPK PW & PPPK Non PW)';
+        submitBtn.classList.add('mode-pulang');
+        labelTombolAktif = 'Kirim Absen Pulang (khusus PPPK PW & PPPK Non PW)';
+        sinkronkanTombolSubmit(labelTombolAktif, true);
+        wrapperStatus.style.display = 'none';
+        infoStatus.textContent = '';
+        sinkronkanShiftOtomatis();
+      } else if (mode === 'apel') {
+        wrapperKategori.style.display = 'none';
+        document.getElementById('btnModeApel').classList.add('active');
+        badge.className = 'badge-mode badge-apel';
+        badge.textContent = 'Mode: Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW)';
+        submitBtn.classList.add('mode-apel');
+        labelTombolAktif = 'Kirim Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW)';
+        sinkronkanTombolSubmit(labelTombolAktif, true);
+        wrapperStatus.style.display = 'block';
+        statusSelect.innerHTML =
+          '<option value="Hadir Apel">Hadir Apel</option>' +
+          '<option value="Izin">Izin</option>' +
+          '<option value="Sakit">Sakit</option>' +
+          '<option value="Cuti">Cuti</option>' +
+          '<option value="DL">DL</option>' +
+          '<option value="DD">DD</option>' +
+          '<option value="TB">TB</option>';
+        perbaruiCatatanApel();
+        sinkronkanShiftOtomatis();
+      }
+
+      sinkronkanTampilanLokasiDanDl();
+
+      sinkronkanKunciDariSheet(function(status) {
+        document.getElementById('message').textContent = '';
+        var terkunciAktif = (mode === 'pagi') ? status.pagi : ((mode === 'pulang') ? status.pulang : status.apel);
+        if (terkunciAktif) {
+          document.getElementById('absensiForm').style.display = 'none';
+          if (mode === 'apel') {
+            terapkanStatusAksesApel();
+          } else {
+            tampilkanHasilAkhir('🔒 PERANGKAT TERKUNCI!\nData absensi pada mode ini masih tercatat di sheet hari ini.', false);
+          }
+          return;
+        }
+
+        if (mode === 'apel') {
+          if (terapkanStatusAksesApel()) {
+            muatDataPegawai();
+          }
+        } else {
+          document.getElementById('absensiForm').style.display = 'block';
+          muatDataPegawai();
+        }
+        sinkronkanShiftOtomatis();
+        sinkronkanTampilanLokasiDanDl();
+        perbaruiRekapKonfirmasi();
+      });
+    }
+
+    function gantiKategoriPegawai() {
+      document.getElementById('message').textContent = '';
+      sinkronkanKunciDariSheet(function(status) {
+        if (modeAktif === 'pagi' && status.pagi) {
+          tampilkanHasilAkhir('🔒 ABSEN MASUK TERKUNCI!\nPerangkat ini sudah tercatat absen masuk untuk kategori ini hari ini.', false);
+          return;
+        }
+        if (modeAktif === 'pulang' && status.pulang) {
+          tampilkanHasilAkhir('🔒 ABSEN PULANG TERKUNCI!\nPerangkat ini sudah tercatat absen pulang untuk kategori ini hari ini.', false);
+          return;
+        }
+        document.getElementById('absensiForm').style.display = 'block';
+        muatDataPegawai();
+      });
+    }
+
+    function muatDataPegawai() {
+      var kategori = getKategoriAktif();
+      var cariInput = document.getElementById('cariNamaInput');
+      var namaSel = document.getElementById('namaSelect');
+      var bidangSel = document.getElementById('bidangSelect');
+      var jabatanSel = document.getElementById('jabatanSelect');
+
+      shiftTercatatPegawaiAktif = '';
+
+      if (cariInput) {
+        cariInput.value = '';
+        cariInput.disabled = true;
+      }
+      namaSel.disabled = true;
+      namaSel.innerHTML = '<option value="">-- Memuat nama pegawai... --</option>';
+      bidangSel.disabled = true;
+      bidangSel.innerHTML = '<option value="">-- Memuat bidang / unit... --</option>';
+      jabatanSel.disabled = true;
+      jabatanSel.innerHTML = '<option value="">-- Memuat jabatan... --</option>';
+
+      var onError = function(err) {
+        var msg = document.getElementById('message');
+        if (msg) {
+          msg.style.color = '#c62828';
+          msg.textContent = '⚠️ Gagal memuat data sheet: ' + (err && err.message ? err.message : err);
+        }
+      };
+
+      if (modeAktif === 'apel') {
+        google.script.run.withSuccessHandler(initFormPegawai).withFailureHandler(onError).getDataPegawaiApelGabFile();
+      } else {
+        google.script.run.withSuccessHandler(initFormPegawai).withFailureHandler(onError).getDataPegawaiGabunganFile(kategori);
+      }
+    }
+
+    function getKoordinatLokasiTerpilih() {
+      var namaLokasi = (modeAktif === 'apel')
+        ? LOKASI_KANTOR_PUSAT
+        : (document.getElementById('lokasiSelect') ? document.getElementById('lokasiSelect').value : '');
+      if (!namaLokasi || !KOORDINAT_LOKASI[namaLokasi]) return null;
+      var lat = parseFloat(KOORDINAT_LOKASI[namaLokasi].lat);
+      var lon = parseFloat(KOORDINAT_LOKASI[namaLokasi].lon);
+      if (isNaN(lat) || isNaN(lon)) return null;
+      return { lat: lat, lon: lon, nama: namaLokasi };
+    }
+
+    function saatLokasiBerubah() {
+      sinkronkanShiftOtomatis();
+      perbaruiRekapKonfirmasi();
+      if (!isStatusDlAktif()) {
+        validasiLokasiGPS(modeAktif === 'pulang');
+      }
+    }
+
+    function renderOpsiLokasi(list, nilaiTerpilih) {
+      var lokasiSel = document.getElementById('lokasiSelect');
+      if (!lokasiSel) return;
+      var targetNilai = (typeof nilaiTerpilih === 'string') ? nilaiTerpilih : lokasiSel.value;
+      var items = (Array.isArray(list) ? list : []).slice();
+
+      if (targetNilai && items.indexOf(targetNilai) === -1) {
+        items.unshift(targetNilai);
+      }
+
+      lokasiSel.innerHTML = '<option value="">-- Pilih Lokasi Penempatan (' + items.length + ') --</option>';
+      items.forEach(function(lok) {
+        var opt = document.createElement('option');
+        opt.value = lok;
+        opt.textContent = lok;
+        if (targetNilai && lok === targetNilai) {
+          opt.selected = true;
+        }
+        lokasiSel.appendChild(opt);
+      });
+    }
+
+    function saringOpsiLokasi() {
+      if (modeAktif === 'apel' || isStatusDlAktif()) return;
+      var cariLokasiInput = document.getElementById('cariLokasiInput');
+      var lokasiSel = document.getElementById('lokasiSelect');
+      var kw = cariLokasiInput ? String(cariLokasiInput.value || '').trim().toLowerCase() : '';
+      var nilaiSekarang = lokasiSel ? lokasiSel.value : '';
+
+      if (!kw) {
+        renderOpsiLokasi(DAFTAR_LOKASI_GLOBAL, nilaiSekarang);
+        return;
+      }
+
+      var hasil = DAFTAR_LOKASI_GLOBAL.filter(function(lok) {
+        return String(lok || '').toLowerCase().indexOf(kw) !== -1;
+      });
+      renderOpsiLokasi(hasil, nilaiSekarang);
+    }
+
+    function cekUlangGpsManual() {
+      if (isStatusDlAktif()) {
+        sinkronkanTampilanLokasiDanDl();
+        perbaruiRekapKonfirmasi();
+        return;
+      }
+      validasiLokasiGPS(modeAktif === 'pulang');
+    }
+
+    function validasiLokasiGPS(wajibRadius) {
+      if (isStatusDlAktif()) {
+        gpsValidDalamRadius = true;
+        sinkronkanTampilanLokasiDanDl();
+        perbaruiRekapKonfirmasi();
+        return;
+      }
+
+      var infoGps = document.getElementById('infoGps');
+      var koord = getKoordinatLokasiTerpilih();
+      var namaLokasi = koord ? koord.nama : '';
+      gpsValidDalamRadius = false;
+
+      if (!koord) {
+        statusGpsTeks = 'Pilih lokasi dulu';
+        if (infoGps) {
+          infoGps.style.color = '#1e3c72';
+          infoGps.textContent = '📍 Pilih lokasi penempatan terlebih dahulu untuk memeriksa GPS.';
+        }
+        if (wajibRadius) {
+          sinkronkanTombolSubmit(labelTombolAktif, true);
+        }
+        perbaruiRekapKonfirmasi();
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        statusGpsTeks = 'GPS tidak didukung';
+        if (infoGps) {
+          infoGps.style.color = '#c62828';
+          infoGps.textContent = '❌ Browser tidak mendukung GPS.';
+        }
+        tampilkanPanduanIzinJikaPerlu('Gunakan browser modern (Chrome/Safari/Edge) dengan izin lokasi aktif.');
+        if (wajibRadius) {
+          sinkronkanTombolSubmit(labelTombolAktif, true);
+        }
+        perbaruiRekapKonfirmasi();
+        return;
+      }
+
+      statusGpsTeks = 'Memeriksa GPS...';
+      if (infoGps) {
+        infoGps.style.color = '#1e3c72';
+        infoGps.textContent = '📍 Memeriksa lokasi GPS untuk ' + namaLokasi + '...';
+      }
+      if (wajibRadius) {
+        sinkronkanTombolSubmit(labelTombolAktif, true);
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          if (isStatusDlAktif()) {
+            gpsValidDalamRadius = true;
+            sinkronkanTampilanLokasiDanDl();
+            perbaruiRekapKonfirmasi();
+            return;
+          }
+          var jarak = Math.round(hitungJarakMeter(koord.lat, koord.lon, pos.coords.latitude, pos.coords.longitude));
+          var diDalamRadius = jarak <= MAX_RADIUS_METER;
+          gpsValidDalamRadius = diDalamRadius;
+
+          if (diDalamRadius) {
+            statusGpsTeks = 'Valid (' + jarak + 'm dari ' + namaLokasi + ')';
+            if (infoGps) {
+              infoGps.style.color = '#2e7d32';
+              infoGps.textContent = '📍 Lokasi Valid di ' + namaLokasi + ' (Jarak: ' + jarak + 'm / maks ' + MAX_RADIUS_METER + 'm)';
+            }
+            tampilkanPanduanIzinJikaPerlu();
+            if (wajibRadius) {
+              var jamPulangOk = cekStatusWaktuPulangByShift(getShiftTerpilih()).boleh;
+              sinkronkanTombolSubmit(labelTombolAktif, !jamPulangOk);
+            }
+          } else {
+            statusGpsTeks = 'Di luar radius (' + jarak + 'm dari ' + namaLokasi + ')';
+            if (infoGps) {
+              infoGps.style.color = wajibRadius ? '#c62828' : '#e65100';
+              infoGps.textContent = (wajibRadius ? '❌ ' : '⚠️ ') + 'Jarak ' + jarak + 'm dari ' + namaLokasi + ' (maks ' + MAX_RADIUS_METER + 'm)';
+            }
+            if (wajibRadius) {
+              sinkronkanTombolSubmit(labelTombolAktif, true);
+            }
+          }
+          perbaruiRekapKonfirmasi();
+        },
+        function(err) {
+          if (isStatusDlAktif()) {
+            gpsValidDalamRadius = true;
+            sinkronkanTampilanLokasiDanDl();
+            perbaruiRekapKonfirmasi();
+            return;
+          }
+          gpsValidDalamRadius = false;
+          var pesan = '⚠️ Gagal membaca GPS.';
+          if (err && err.code === 1) {
+            pesan = '⚠️ Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini lalu klik Cek Ulang GPS.';
+          } else if (err && err.code === 2) {
+            pesan = '⚠️ Sinyal GPS tidak tersedia. Pastikan GPS/Lokasi perangkat aktif.';
+          } else if (err && err.code === 3) {
+            pesan = '⚠️ Waktu deteksi GPS habis. Klik Cek Ulang GPS.';
+          }
+          statusGpsTeks = 'Gagal baca GPS';
+          if (infoGps) {
+            infoGps.style.color = '#c62828';
+            infoGps.textContent = pesan;
+          }
+          tampilkanPanduanIzinJikaPerlu('Pastikan izin lokasi pada browser/perangkat sudah diizinkan (Allow).');
+          if (wajibRadius) {
+            sinkronkanTombolSubmit(labelTombolAktif, true);
+          }
+          perbaruiRekapKonfirmasi();
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+      var R = 6371000;
+      var dLat = (lat2 - lat1) * Math.PI / 180;
+      var dLon = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function initFormPegawai(res) {
+      var bidangSel = document.getElementById('bidangSelect');
+      var jabatanSel = document.getElementById('jabatanSelect');
+      var cariInput = document.getElementById('cariNamaInput');
+      var namaSel = document.getElementById('namaSelect');
+
+      daftarPegawaiAktif = (res && Array.isArray(res.semuaPegawai)) ? res.semuaPegawai.slice() : [];
+      daftarJabatanGlobal = (res && Array.isArray(res.daftarJabatan)) ? res.daftarJabatan.slice() : [];
+
+      bidangSel.innerHTML = '<option value="">-- Pilih Bidang / Sekretariat / Unit --</option>';
+      ((res && res.urutanBidang) || []).forEach(function(b) {
+        var opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        bidangSel.appendChild(opt);
+      });
+
+      jabatanSel.innerHTML = '<option value="">-- Pilih Jabatan --</option>';
+      daftarJabatanGlobal.forEach(function(j) {
+        var opt = document.createElement('option');
+        opt.value = j;
+        opt.textContent = j;
+        jabatanSel.appendChild(opt);
+      });
+
+      if (cariInput) {
+        cariInput.value = '';
+        cariInput.disabled = false;
+      }
+
+      renderOpsiNama(daftarPegawaiAktif);
+      namaSel.disabled = false;
+      bidangSel.disabled = false;
+      jabatanSel.disabled = false;
+
+      sinkronkanShiftOtomatis('UMUM');
+      sinkronkanTampilanLokasiDanDl();
+      var nonaktifAwal = (modeAktif === 'pulang')
+        ? !cekStatusWaktuPulangByShift(getShiftTerpilih()).boleh
+        : ((modeAktif === 'pagi') ? !cekStatusWaktuMasukByShift(getShiftTerpilih()).boleh : false);
+      sinkronkanTombolSubmit(labelTombolAktif, nonaktifAwal);
+      perbaruiRekapKonfirmasi();
+    }
+
+    function saringOpsiNama() {
+      var cariInput = document.getElementById('cariNamaInput');
+      var kw = cariInput ? String(cariInput.value || '').trim().toLowerCase() : '';
+      if (!kw) {
+        renderOpsiNama(daftarPegawaiAktif);
+        return;
+      }
+      var hasil = daftarPegawaiAktif.filter(function(item) {
+        var gab = (String(item.nama || '') + ' ' + String(item.bidang || '') + ' ' + String(item.jabatan || '')).toLowerCase();
+        return gab.indexOf(kw) !== -1;
+      });
+      renderOpsiNama(hasil);
+    }
+
+    function renderOpsiNama(list) {
+      var namaSel = document.getElementById('namaSelect');
+      namaSel.innerHTML = '<option value="">-- Pilih Nama Pegawai (' + list.length + ') --</option>';
+      list.forEach(function(item, idx) {
+        var opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = item.nama;
+        opt.setAttribute('data-nama', item.nama || '');
+        opt.setAttribute('data-bidang', item.bidang || '');
+        opt.setAttribute('data-jabatan', item.jabatan || '');
+        opt.setAttribute('data-grup', item.grupShift || 'UMUM');
+        opt.setAttribute('data-shift-tercatat', item.shiftTercatat || '');
+        opt.setAttribute('data-count', String((item.rowIndices && item.rowIndices.length) || 1));
+        namaSel.appendChild(opt);
+      });
+    }
+
+    function sinkronkanBidangDanJabatan() {
+      var namaSel = document.getElementById('namaSelect');
+      var bidangSel = document.getElementById('bidangSelect');
+      var jabatanSel = document.getElementById('jabatanSelect');
+      var opt = namaSel.options[namaSel.selectedIndex];
+
+      if (!opt || !opt.value) {
+        bidangSel.value = '';
+        jabatanSel.value = '';
+        shiftTercatatPegawaiAktif = '';
+        sinkronkanShiftOtomatis('UMUM');
+        return;
+      }
+
+      var bidangOtomatis = opt.getAttribute('data-bidang') || '';
+      var jabatanOtomatis = opt.getAttribute('data-jabatan') || '';
+      var grupOtomatis = opt.getAttribute('data-grup') || 'UMUM';
+      shiftTercatatPegawaiAktif = opt.getAttribute('data-shift-tercatat') || '';
+
+      if (bidangOtomatis) {
+        pastikanOpsiAda(bidangSel, bidangOtomatis);
+        bidangSel.value = bidangOtomatis;
+      }
+      if (jabatanOtomatis) {
+        pastikanOpsiAda(jabatanSel, jabatanOtomatis);
+        jabatanSel.value = jabatanOtomatis;
+      }
+      sinkronkanShiftOtomatis(grupOtomatis);
+    }
+
+    function perbaruiRekapKonfirmasi() {
+      var ul = document.getElementById('rekapDaftar');
+      if (!ul) return;
+
+      var namaSel = document.getElementById('namaSelect');
+      var optNama = (namaSel && namaSel.selectedIndex > 0) ? namaSel.options[namaSel.selectedIndex] : null;
+      var nama = optNama ? (optNama.getAttribute('data-nama') || '') : '-';
+      var jumlahBaris = optNama ? (parseInt(optNama.getAttribute('data-count') || '1', 10) || 1) : 1;
+      var bidang = (document.getElementById('bidangSelect') && document.getElementById('bidangSelect').value) || '-';
+      var jabatan = (document.getElementById('jabatanSelect') && document.getElementById('jabatanSelect').value) || '-';
+      var shift = getShiftTerpilih();
+      var lokasi = getNamaLokasiEfektif() || '-';
+      var kategoriTeks = (getKategoriAktif() === 'nonpw') ? 'PPPK Non PW' : 'PPPK Paruh Waktu (PW)';
+      var modeLabel = (modeAktif === 'pulang')
+        ? 'Absen Pulang (khusus PPPK PW & PPPK Non PW) • ' + kategoriTeks
+        : ((modeAktif === 'apel')
+          ? 'Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW)'
+          : 'Absen Masuk (khusus PPPK PW & PPPK Non PW) • ' + kategoriTeks);
+      var statusKehadiran = (modeAktif === 'pulang')
+        ? 'Pulang'
+        : ((document.getElementById('statusSelect') && document.getElementById('statusSelect').value) || '-');
+
+      ul.innerHTML =
+        '<li><strong>Mode:</strong> ' + modeLabel + '</li>' +
+        '<li><strong>Nama:</strong> ' + nama + (jumlahBaris > 1 ? (' <em>(' + jumlahBaris + ' baris sama di sheet)</em>') : '') + '</li>' +
+        '<li><strong>Bidang / Unit:</strong> ' + bidang + '</li>' +
+        '<li><strong>Jabatan:</strong> ' + jabatan + '</li>' +
+        (modeAktif !== 'apel' ? ('<li><strong>Shift / Jam Kerja:</strong> ' + (shift || '-') + '</li>') : '') +
+        '<li><strong>Lokasi:</strong> ' + lokasi + '</li>' +
+        '<li><strong>Status:</strong> ' + statusKehadiran + '</li>' +
+        '<li><strong>GPS:</strong> ' + statusGpsTeks + '</li>';
+    }
+
+    function handleFormSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (modeAktif === 'pulang') {
+        kirimAbsenPulang();
+      } else if (modeAktif === 'apel') {
+        kirimAbsenApelPagi();
+      } else {
+        kirimAbsenPagi();
+      }
+    }
+
+    function kirimAbsenPagi() {
+      var kategori = getKategoriAktif();
+      if (isModeTerkunciLokal('pagi', kategori)) {
+        tampilkanHasilAkhir('🔒 ABSEN MASUK TERKUNCI!\nPerangkat ini sudah melakukan absen masuk hari ini.', false);
+        return;
+      }
+
+      var namaSel = document.getElementById('namaSelect');
+      var optNama = namaSel.options[namaSel.selectedIndex];
+      var nama = optNama ? (optNama.getAttribute('data-nama') || '') : '';
+      var bidang = document.getElementById('bidangSelect').value;
+      var jabatan = document.getElementById('jabatanSelect').value;
+      var shift = getShiftTerpilih();
+      var status = document.getElementById('statusSelect').value;
+      var msg = document.getElementById('message');
+
+      if (!nama || !bidang || !jabatan || !shift || !status) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Harap lengkapi nama, bidang/unit, jabatan, shift, dan status kehadiran!';
+        return;
+      }
+
+      var cekJamMasuk = cekStatusWaktuMasukByShift(shift);
+      if (!cekJamMasuk.boleh) {
+        sinkronkanStatusJamOperasional();
+        msg.style.color = '#c62828';
+        msg.textContent = cekJamMasuk.pesan;
+        return;
+      }
+
+      if (status === 'DL') {
+        var dlInput = document.getElementById('lokasiDlManualInput');
+        var tujuanDl = dlInput ? String(dlInput.value || '').trim() : '';
+        if (!tujuanDl) {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Harap ketik lokasi / tujuan Dinas Luar (DL) terlebih dahulu!';
+          return;
+        }
+        var lokasiDlFinal = 'DL - ' + tujuanDl;
+        sinkronkanTombolSubmit('Mengirim Absen DL...', true);
+        msg.style.color = '#854d0e';
+        msg.textContent = '⏳ Menyimpan Absen Masuk (DL)...';
+
+        google.script.run.withSuccessHandler(function(res) {
+          var isSukses = String(res).indexOf('✅') !== -1;
+          var isTerkunci = String(res).indexOf('🔒') !== -1;
+          if (isSukses || isTerkunci) {
+            setKunciModeLokal('pagi', kategori);
+            tampilkanHasilAkhir(res, isSukses);
+          } else {
+            msg.style.color = '#c62828';
+            msg.textContent = res;
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+          }
+        }).withFailureHandler(function(err) {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Terjadi kesalahan: ' + (err && err.message ? err.message : err);
+          sinkronkanTombolSubmit(labelTombolAktif, false);
+        }).catatAbsenPagiGabFile(kategori, nama, jabatan, status, lokasiDlFinal, deviceToken, bidang, shift);
+        return;
+      }
+
+      var lokasi = document.getElementById('lokasiSelect').value;
+      if (!lokasi) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Harap lengkapi nama, bidang/unit, jabatan, lokasi, dan status kehadiran!';
+        return;
+      }
+
+      var koord = getKoordinatLokasiTerpilih();
+      if (!koord) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Koordinat lokasi "' + lokasi + '" belum tersedia.';
+        return;
+      }
+
+      sinkronkanTombolSubmit('Memeriksa GPS & Mengirim...', true);
+      msg.style.color = '#1e3c72';
+      msg.textContent = '⏳ Memverifikasi titik koordinat GPS...';
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          var jarak = Math.round(hitungJarakMeter(koord.lat, koord.lon, pos.coords.latitude, pos.coords.longitude));
+          if (jarak > MAX_RADIUS_METER) {
+            msg.style.color = '#c62828';
+            msg.textContent = '❌ Gagal! Jarak Anda ' + jarak + 'm dari ' + lokasi + ' (maksimal ' + MAX_RADIUS_METER + 'm).';
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+            return;
+          }
+
+          msg.style.color = '#854d0e';
+          msg.textContent = '⏳ Menyimpan Absen Masuk...';
+
+          google.script.run.withSuccessHandler(function(res) {
+            var isSukses = String(res).indexOf('✅') !== -1;
+            var isTerkunci = String(res).indexOf('🔒') !== -1;
+            if (isSukses || isTerkunci) {
+              setKunciModeLokal('pagi', kategori);
+              tampilkanHasilAkhir(res, isSukses);
+            } else {
+              msg.style.color = '#c62828';
+              msg.textContent = res;
+              sinkronkanTombolSubmit(labelTombolAktif, false);
+            }
+          }).withFailureHandler(function(err) {
+            msg.style.color = '#c62828';
+            msg.textContent = '❌ Terjadi kesalahan: ' + (err && err.message ? err.message : err);
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+          }).catatAbsenPagiGabFile(kategori, nama, jabatan, status, lokasi, deviceToken, bidang, shift);
+        },
+        function() {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Gagal membaca lokasi GPS. Aktifkan izin lokasi lalu coba lagi.';
+          sinkronkanTombolSubmit(labelTombolAktif, false);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function kirimAbsenApelPagi() {
+      if (isModeTerkunciLokal('apel', 'tunggal')) {
+        tampilkanHasilAkhir('🔒 ABSEN APEL TERKUNCI!\nPerangkat ini sudah melakukan Absen Apel Pagi (ASN & PPPK PW/PPPK Non PW) hari ini.', false);
+        return;
+      }
+
+      var cekWaktu = cekStatusWaktuApelClient();
+      if (!cekWaktu.boleh) {
+        terapkanStatusAksesApel();
+        tampilkanHasilAkhir(cekWaktu.pesan, false);
+        return;
+      }
+
+      var namaSel = document.getElementById('namaSelect');
+      var optNama = namaSel.options[namaSel.selectedIndex];
+      var nama = optNama ? (optNama.getAttribute('data-nama') || '') : '';
+      var bidang = document.getElementById('bidangSelect').value;
+      var jabatan = document.getElementById('jabatanSelect').value;
+      var statusDipilih = document.getElementById('statusSelect').value;
+      var keteranganKirim = (statusDipilih === 'Hadir Apel') ? 'Hadir Apel' : statusDipilih;
+      var msg = document.getElementById('message');
+
+      if (!nama || !bidang || !jabatan || !statusDipilih) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Harap lengkapi nama, bidang/unit, jabatan, dan status apel!';
+        return;
+      }
+
+      if (statusDipilih === 'DL') {
+        var dlInput = document.getElementById('lokasiDlManualInput');
+        var tujuanDl = dlInput ? String(dlInput.value || '').trim() : '';
+        if (!tujuanDl) {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Harap ketik lokasi / tujuan Dinas Luar (DL) terlebih dahulu!';
+          return;
+        }
+        var lokasiDlFinal = 'DL - ' + tujuanDl;
+        sinkronkanTombolSubmit('Mengirim Absen DL...', true);
+        msg.style.color = '#1565c0';
+        msg.textContent = '⏳ Menyimpan Absen Apel Pagi (DL)...';
+
+        google.script.run.withSuccessHandler(function(res) {
+          var isSukses = String(res).indexOf('✅') !== -1;
+          var isTerkunci = String(res).indexOf('🔒') !== -1;
+          if (isSukses || isTerkunci) {
+            setKunciModeLokal('apel', 'tunggal');
+            tampilkanHasilAkhir(res, isSukses);
+          } else {
+            msg.style.color = '#c62828';
+            msg.textContent = res;
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+          }
+        }).withFailureHandler(function(err) {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Terjadi kesalahan: ' + (err && err.message ? err.message : err);
+          sinkronkanTombolSubmit(labelTombolAktif, false);
+        }).catatAbsenApelPagiGabFile(nama, jabatan, keteranganKirim, lokasiDlFinal, deviceToken, bidang);
+        return;
+      }
+
+      var koord = getKoordinatLokasiTerpilih();
+      var lokasiPusat = LOKASI_KANTOR_PUSAT;
+      if (!koord) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Koordinat lokasi "' + lokasiPusat + '" belum tersedia.';
+        return;
+      }
+
+      sinkronkanTombolSubmit('Memeriksa GPS & Mengirim...', true);
+      msg.style.color = '#1565c0';
+      msg.textContent = '⏳ Memverifikasi titik koordinat GPS Kantor Pusat untuk Absen Apel Pagi...';
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          var jarak = Math.round(hitungJarakMeter(koord.lat, koord.lon, pos.coords.latitude, pos.coords.longitude));
+          if (jarak > MAX_RADIUS_METER) {
+            msg.style.color = '#c62828';
+            msg.textContent = '❌ Gagal! Jarak Anda ' + jarak + 'm dari ' + lokasiPusat + ' (maksimal ' + MAX_RADIUS_METER + 'm).';
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+            return;
+          }
+
+          msg.style.color = '#1565c0';
+          msg.textContent = '⏳ Menyimpan Absen Apel Pagi...';
+
+          google.script.run.withSuccessHandler(function(res) {
+            var isSukses = String(res).indexOf('✅') !== -1;
+            var isTerkunci = String(res).indexOf('🔒') !== -1;
+            if (isSukses || isTerkunci) {
+              setKunciModeLokal('apel', 'tunggal');
+              tampilkanHasilAkhir(res, isSukses);
+            } else {
+              msg.style.color = '#c62828';
+              msg.textContent = res;
+              sinkronkanTombolSubmit(labelTombolAktif, false);
+            }
+          }).withFailureHandler(function(err) {
+            msg.style.color = '#c62828';
+            msg.textContent = '❌ Terjadi kesalahan: ' + (err && err.message ? err.message : err);
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+          }).catatAbsenApelPagiGabFile(nama, jabatan, keteranganKirim, lokasiPusat, deviceToken, bidang);
+        },
+        function() {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Gagal membaca lokasi GPS. Aktifkan izin lokasi lalu coba lagi.';
+          sinkronkanTombolSubmit(labelTombolAktif, false);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function kirimAbsenPulang() {
+      var kategori = getKategoriAktif();
+      if (isModeTerkunciLokal('pulang', kategori)) {
+        tampilkanHasilAkhir('🔒 ABSEN PULANG TERKUNCI!\nPerangkat ini sudah melakukan absen pulang hari ini.', false);
+        return;
+      }
+
+      var namaSel = document.getElementById('namaSelect');
+      var optNama = namaSel.options[namaSel.selectedIndex];
+      var nama = optNama ? (optNama.getAttribute('data-nama') || '') : '';
+      var bidang = document.getElementById('bidangSelect').value;
+      var jabatan = document.getElementById('jabatanSelect').value;
+      var shift = getShiftTerpilih();
+      var lokasi = document.getElementById('lokasiSelect').value;
+      var msg = document.getElementById('message');
+
+      if (!nama || !bidang || !jabatan || !shift || !lokasi) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Harap lengkapi nama, bidang/unit, jabatan, shift, dan lokasi penempatan!';
+        return;
+      }
+
+      var cekJamPulang = cekStatusWaktuPulangByShift(shift);
+      if (!cekJamPulang.boleh) {
+        sinkronkanStatusJamOperasional();
+        msg.style.color = '#c62828';
+        msg.textContent = cekJamPulang.pesan;
+        return;
+      }
+
+      var koord = getKoordinatLokasiTerpilih();
+      if (!koord) {
+        msg.style.color = '#c62828';
+        msg.textContent = '❌ Koordinat lokasi "' + lokasi + '" belum tersedia.';
+        return;
+      }
+
+      sinkronkanTombolSubmit('Memeriksa GPS & Mengirim...', true);
+      msg.style.color = '#c62828';
+      msg.textContent = '⏳ Memverifikasi titik koordinat GPS untuk Absen Pulang...';
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          var jarak = Math.round(hitungJarakMeter(koord.lat, koord.lon, pos.coords.latitude, pos.coords.longitude));
+          if (jarak > MAX_RADIUS_METER) {
+            msg.style.color = '#c62828';
+            msg.textContent = '❌ Gagal! Jarak Anda ' + jarak + 'm dari ' + lokasi + ' (maksimal ' + MAX_RADIUS_METER + 'm).';
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+            return;
+          }
+
+          msg.style.color = '#c62828';
+          msg.textContent = '⏳ Menyimpan Absen Pulang...';
+
+          google.script.run.withSuccessHandler(function(res) {
+            var isSukses = String(res).indexOf('✅') !== -1;
+            var isTerkunci = String(res).indexOf('🔒') !== -1;
+            if (isSukses || isTerkunci) {
+              setKunciModeLokal('pulang', kategori);
+              tampilkanHasilAkhir(res, isSukses);
+            } else {
+              msg.style.color = '#c62828';
+              msg.textContent = res;
+              sinkronkanTombolSubmit(labelTombolAktif, false);
+            }
+          }).withFailureHandler(function(err) {
+            msg.style.color = '#c62828';
+            msg.textContent = '❌ Terjadi kesalahan: ' + (err && err.message ? err.message : err);
+            sinkronkanTombolSubmit(labelTombolAktif, false);
+          }).catatAbsenPulangGabFile(kategori, nama, jabatan, lokasi, deviceToken, bidang, shift);
+        },
+        function() {
+          msg.style.color = '#c62828';
+          msg.textContent = '❌ Gagal membaca lokasi GPS. Aktifkan izin lokasi lalu coba lagi.';
+          sinkronkanTombolSubmit(labelTombolAktif, false);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function tampilkanHasilAkhir(pesan, sukses) {
+      document.getElementById('absensiForm').style.display = 'none';
+      document.getElementById('infoGps').textContent = '';
+      tampilkanPanduanIzinJikaPerlu();
+      var msg = document.getElementById('message');
+      msg.style.color = sukses ? '#2e7d32' : '#c62828';
+      msg.textContent = pesan;
+      sinkronkanSemuaTombolMode();
+    }
+  </script>
+</body>
+</html>
